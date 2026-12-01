@@ -1,6 +1,7 @@
 # Main file: everything runs from images (pulled from Docker Hub), no sources needed.
 #   docker compose up
 # UI: Vite http://localhost:4101 · Next http://localhost:4102 · Mailpit http://localhost:4125
+#     pgAdmin http://localhost:4150 (no login, the database is pre-registered)
 name: taskmanager
 
 x-api-env: &api-env
@@ -17,7 +18,7 @@ x-api-env: &api-env
 
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine # dockerhub.com
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
@@ -37,6 +38,24 @@ services:
     ports:
       - "4125:8025" # web UI + HTTP API
       - "4126:1025" # SMTP
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      # Local tool: no login screen, no master password.
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "4150:80"
+    volumes:
+      # Pre-registers the db service so nothing has to be typed in the UI.
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - ./pgadmin/pgpass:/pgpass:ro
+    depends_on:
+      db:
+        condition: service_healthy
 
   api:
     image: ${DOCKERHUB_USER:-your-dockerhub-user}/taskmanager-api:${IMAGE_TAG:-latest}

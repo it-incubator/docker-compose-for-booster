@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "taskmanager",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "taskmanager",
+      "Username": "postgres",
+      "SSLMode": "prefer",
+      "PassFile": "/pgpass"
+    }
+  }
+}

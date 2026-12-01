@@ -9,6 +9,7 @@ Boards + tasks без авторизации. При удалении board ух
 | `apps/web-next` | Next.js, SSR, server actions | с сервера Next на `http://api:3000` (имя сервиса, браузер API не видит) |
 
 Письма ловит [Mailpit](https://mailpit.axllent.org): UI http://localhost:4125.
+Базу можно смотреть в pgAdmin: http://localhost:4150 (без логина, сервер `taskmanager` уже добавлен, пароль подхватывается из `pgadmin/pgpass`).
 
 ## Четыре режима = четыре compose-файла
 
@@ -33,6 +34,7 @@ Playwright запускается **на машине разработчика**
 | web-next | 4102 | 4202 |
 | postgres | 54100 | 54200 |
 | mailpit UI / SMTP | 4125 / 4126 | 4225 / 4226 |
+| pgAdmin | 4150 | не запускается (профиль `tools`) |
 
 e2e идёт отдельным compose-проектом (`-p taskmanager-e2e`) с БД в `tmpfs`, поэтому может работать одновременно с dev-стеком.
 
@@ -58,6 +60,7 @@ make e2e-up                       # собрать и поднять стек
 (cd e2e/web-next && npm i)
 make e2e-vite && make e2e-next
 make e2e-down
+
 ```
 
 - У каждого фронта свой набор тестов (`e2e/web-vite`, `e2e/web-next`).

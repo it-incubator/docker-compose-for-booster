@@ -14,6 +14,10 @@ services:
       - "4225:8025"
       - "4226:1025"
 
+  pgadmin:
+    # Not needed for tests: only started with `--profile tools`.
+    profiles: ["tools"]
+
   api:
     image: taskmanager-api:e2e
     ports: !override
