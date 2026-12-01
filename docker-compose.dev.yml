@@ -1,0 +1,10 @@
+# Fullstack developers: apply on top of docker-compose.front.yml (see `make dev`),
+# so the api is also built from the working folder and mounted.
+services:
+  api:
+    image: taskmanager-api:dev
+    build:
+      target: dev
+    volumes:
+      - ./apps/api:/app
+      - /app/node_modules

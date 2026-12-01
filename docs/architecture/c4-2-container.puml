@@ -1,0 +1,25 @@
+@startuml C4_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Container Diagram — Task Manager
+
+Person(user, "Пользователь", "Ведёт доски и задачи")
+System_Ext(smtp, "SMTP-сервер", "Mailpit в dev/e2e, опционально реальный SMTP")
+
+System_Boundary(taskmanager, "Task Manager") {
+    Container(web_vite, "Web Vite", "React, TypeScript, Vite, TanStack Query", "Одностраничное приложение (статика за nginx). Запросы к API делает браузер")
+    Container(web_next, "Web Next", "Next.js (SSR, Server Actions)", "Серверно-рендеримое приложение. Запросы к API делает сервер Next, браузер API не видит")
+    Container(api, "API", "NestJS, TypeORM", "REST API досок и задач, отправка письма при удалении доски")
+    ContainerDb(db, "База данных", "PostgreSQL", "Таблицы boards и tasks")
+}
+
+Rel(user, web_vite, "Работает с досками", "HTTP, браузер")
+Rel(user, web_next, "Работает с досками", "HTTP, браузер")
+
+Rel(web_vite, api, "Читает и меняет доски и задачи (URL вшит при сборке)", "JSON/HTTP")
+Rel(web_next, api, "Читает и меняет доски и задачи (внутреннее имя сервиса)", "JSON/HTTP")
+
+Rel(api, db, "Читает и записывает данные", "SQL/TCP, TypeORM")
+Rel(api, smtp, "Письмо при удалении доски", "SMTP")
+
+@enduml

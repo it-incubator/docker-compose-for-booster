@@ -1,0 +1,25 @@
+@startuml C4_Component_WebNext
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram — Web Next
+
+Person(user, "Пользователь", "Ведёт доски и задачи")
+Container(api, "API", "NestJS", "REST API досок и задач")
+
+Container_Boundary(web_next, "Web Next — Next.js") {
+    Component(page, "Page", "React Server Component", "app/page.tsx: статическая оболочка, форма создания доски и Suspense вокруг списка")
+    Component(board_list, "BoardList", "React Server Component", "Асинхронный компонент: получает доски на сервере и рисует их с формами задач")
+    Component(actions, "Server Actions", "TypeScript Module, use server", "createBoard, deleteBoard, addTask, toggleTask, deleteTask. После мутации вызывают revalidatePath")
+    Component(api_fetch, "API Client", "TypeScript Module, fetch", "Серверные вызовы API без кэша. Базовый URL из API_URL (в compose http://api:3000)")
+}
+
+Rel(user, page, "Открывает страницу, отправляет формы", "Браузер")
+Rel(page, board_list, "Рендерит внутри Suspense")
+Rel(page, actions, "Форма создания доски")
+Rel(board_list, actions, "Формы удаления и задач")
+Rel(board_list, api_fetch, "getBoards")
+Rel(actions, api_fetch, "Мутации")
+Rel(actions, board_list, "revalidatePath('/'): перерисовка списка")
+Rel(api_fetch, api, "Запросы с сервера Next", "JSON/HTTP")
+
+@enduml

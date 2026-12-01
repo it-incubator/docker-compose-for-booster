@@ -1,0 +1,29 @@
+@startuml C4_Component_WebVite
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram — Web Vite
+
+Person(user, "Пользователь", "Ведёт доски и задачи")
+Container(api, "API", "NestJS", "REST API досок и задач")
+
+Container_Boundary(web_vite, "Web Vite — React SPA") {
+    Component(main, "Entry Point", "TypeScript Module, React", "main.tsx: создаёт QueryClient и монтирует приложение внутрь QueryClientProvider")
+    Component(app, "App", "React Component", "Страница: список досок (useQuery) и форма создания доски")
+    Component(board_card, "BoardCard", "React Component", "Одна доска: задачи, отметка выполнения, добавление и удаление")
+    Component(title_form, "TitleForm", "React Component", "Форма с полем названия, переиспользуется для досок и задач")
+    Component(mutation_hook, "useInvalidatingMutation", "TypeScript Function, TanStack Query", "Обёртка над useMutation: после успеха инвалидирует запрос списка досок")
+    Component(api_client, "API Client", "TypeScript Module, fetch", "Типизированные вызовы API. Базовый URL берётся из VITE_API_URL, вшитого при сборке")
+}
+
+Rel(user, app, "Использует", "Браузер")
+Rel(main, app, "Монтирует")
+Rel(app, board_card, "Рисует доски")
+Rel(app, title_form, "Форма новой доски")
+Rel(board_card, title_form, "Форма новой задачи")
+Rel(app, mutation_hook, "Создание доски")
+Rel(board_card, mutation_hook, "Удаление доски, задачи")
+Rel(mutation_hook, api_client, "Мутации")
+Rel(app, api_client, "getBoards")
+Rel(api_client, api, "Запросы из браузера", "JSON/HTTP")
+
+@enduml

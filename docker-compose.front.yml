@@ -1,0 +1,27 @@
+# Frontend developers: backend (db, mailpit, api) comes from published images,
+# the frontends run in dev mode with the working folder mounted (HMR).
+#   make front-vite   or   make front-next
+services:
+  web-vite:
+    image: taskmanager-web-vite:dev
+    build:
+      target: dev
+    environment:
+      VITE_API_URL: http://localhost:4100
+    ports: !override
+      - "4101:5173"
+    volumes:
+      - ./apps/web-vite:/app
+      - /app/node_modules # keep the image's Linux node_modules, not the host's
+
+  web-next:
+    image: taskmanager-web-next:dev
+    build:
+      target: dev
+    environment:
+      API_URL: http://api:3000
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ./apps/web-next:/app
+      - /app/node_modules
+      - /app/.next

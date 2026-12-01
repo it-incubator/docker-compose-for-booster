@@ -1,0 +1,88 @@
+# Main file: everything runs from images (pulled from Docker Hub), no sources needed.
+#   docker compose up
+# UI: Vite http://localhost:4101 · Next http://localhost:4102 · Mailpit http://localhost:4125
+name: taskmanager
+
+x-api-env: &api-env
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_USER: postgres
+  DB_PASSWORD: postgres
+  DB_NAME: taskmanager
+  SMTP_HOST: ${SMTP_HOST:-mailpit}
+  SMTP_PORT: ${SMTP_PORT:-1025}
+  MAIL_TO: ${MAIL_TO:-owner@example.com}
+  # The Vite app calls the API from the browser, so its origin must be allowed.
+  CORS_ORIGINS: http://localhost:4101
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: taskmanager
+    ports:
+      - "54100:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d taskmanager"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "4125:8025" # web UI + HTTP API
+      - "4126:1025" # SMTP
+
+  api:
+    image: ${DOCKERHUB_USER:-your-dockerhub-user}/taskmanager-api:${IMAGE_TAG:-latest}
+    build:
+      context: ./apps/api
+      target: prod
+    environment:
+      <<: *api-env
+    ports:
+      - "4100:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web-vite:
+    image: ${DOCKERHUB_USER:-your-dockerhub-user}/taskmanager-web-vite:${IMAGE_TAG:-latest}
+    build:
+      context: ./apps/web-vite
+      target: prod
+      args:
+        # Browser-facing URL of the API, baked into the bundle.
+        VITE_API_URL: http://localhost:4100
+    ports:
+      - "4101:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web-next:
+    image: ${DOCKERHUB_USER:-your-dockerhub-user}/taskmanager-web-next:${IMAGE_TAG:-latest}
+    build:
+      context: ./apps/web-next
+      target: prod
+    environment:
+      # Server-side only (SSR + server actions): internal compose service name.
+      API_URL: http://api:3000
+    ports:
+      - "4102:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:

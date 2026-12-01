@@ -1,0 +1,37 @@
+@startuml C4_Component_Api
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+title Component Diagram — API
+
+Container(web_vite, "Web Vite", "React, TypeScript", "Браузерный клиент")
+Container(web_next, "Web Next", "Next.js", "Серверный клиент (SSR, Server Actions)")
+ContainerDb(db, "База данных", "PostgreSQL", "Таблицы boards и tasks")
+System_Ext(smtp, "SMTP-сервер", "Mailpit или реальный SMTP")
+
+Container_Boundary(api, "API — NestJS") {
+    Component(health_controller, "HealthController", "TypeScript Class", "GET /health, проверка живости для healthcheck в compose")
+    Component(boards_controller, "BoardsController", "TypeScript Class", "REST: /boards, /boards/:id, /boards/:id/tasks, /tasks/:id")
+    Component(dto, "Request DTOs", "TypeScript Class, class-validator", "CreateBoardDto, CreateTaskDto, UpdateTaskDto: валидация тела запроса")
+    Component(boards_service, "BoardsService", "TypeScript Class", "CRUD досок и задач, удаление доски с отправкой письма")
+    Component(mail_service, "MailService", "TypeScript Class, nodemailer", "Отправляет письмо получателю из MAIL_TO. Ошибка отправки логируется и не прерывает удаление")
+    Component(board_entity, "Board", "TypeScript Class, TypeORM Entity", "Таблица boards")
+    Component(task_entity, "Task", "TypeScript Class, TypeORM Entity", "Таблица tasks, каскадное удаление вместе с доской")
+    Component(testing_controller, "TestingController", "TypeScript Class", "POST /testing/reset: TRUNCATE таблиц. Подключается только при E2E_RESET_ENABLED=true")
+}
+
+Rel(web_vite, boards_controller, "Запросы из браузера", "JSON/HTTP")
+Rel(web_next, boards_controller, "Запросы с сервера Next", "JSON/HTTP")
+
+Rel(boards_controller, dto, "Валидирует тело запроса")
+Rel(boards_controller, boards_service, "Вызывает")
+Rel(boards_service, mail_service, "Уведомляет об удалении доски")
+Rel(boards_service, board_entity, "Читает и пишет через Repository")
+Rel(boards_service, task_entity, "Читает и пишет через Repository")
+Rel(task_entity, board_entity, "Принадлежит доске")
+
+Rel(board_entity, db, "Отображается на таблицу", "SQL/TCP")
+Rel(task_entity, db, "Отображается на таблицу", "SQL/TCP")
+Rel(testing_controller, db, "TRUNCATE boards, tasks", "SQL/TCP")
+Rel(mail_service, smtp, "Отправляет письмо", "SMTP")
+
+@enduml

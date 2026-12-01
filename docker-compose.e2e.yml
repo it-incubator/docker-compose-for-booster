@@ -1,0 +1,38 @@
+# E2E: builds the current sources, separate ports and a throw-away database,
+# so it can run next to the dev stack. Playwright runs on the host (see e2e/).
+#   make e2e-up  &&  make e2e-vite  ·  make e2e-next
+services:
+  db:
+    ports: !override
+      - "54200:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    volumes: !reset []
+
+  mailpit:
+    ports: !override
+      - "4225:8025"
+      - "4226:1025"
+
+  api:
+    image: taskmanager-api:e2e
+    ports: !override
+      - "4200:3000"
+    environment:
+      CORS_ORIGINS: http://localhost:4201
+      # Enables POST /testing/reset (route does not exist otherwise).
+      E2E_RESET_ENABLED: "true"
+      MAIL_TO: e2e@example.com
+
+  web-vite:
+    image: taskmanager-web-vite:e2e
+    build:
+      args:
+        VITE_API_URL: http://localhost:4200
+    ports: !override
+      - "4201:80"
+
+  web-next:
+    image: taskmanager-web-next:e2e
+    ports: !override
+      - "4202:3000"

@@ -1,0 +1,16 @@
+@startuml C4_Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+title System Context Diagram — Task Manager
+
+Person(user, "Пользователь", "Ведёт доски и задачи. Авторизации нет")
+Person(owner, "Владелец", "Получает письмо об удалении доски (адрес задаётся в MAIL_TO)")
+
+System(taskmanager, "Task Manager", "Доски и задачи: создание, ведение, удаление. Два независимых веб-интерфейса над общим API")
+System_Ext(smtp, "SMTP-сервер", "Принимает исходящие письма. В dev и e2e это Mailpit (ловушка писем), при желании подменяется реальным SMTP")
+
+Rel(user, taskmanager, "Создаёт доски, добавляет и отмечает задачи, удаляет доски")
+Rel(taskmanager, smtp, "Отправляет письмо об удалении доски", "SMTP")
+Rel(smtp, owner, "Доставляет письмо")
+
+@enduml
