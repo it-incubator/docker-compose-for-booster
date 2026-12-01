@@ -61,6 +61,10 @@ make e2e-up                       # собрать и поднять стек
 make e2e-vite && make e2e-next
 make e2e-down
 
+# с видимым браузером:
+make e2e-vite-ui      # Playwright UI mode (выбор тестов, пошаговая отладка)
+make e2e-vite-headed  # обычный прогон, но окно браузера видно
+# то же для Next: e2e-next-ui, e2e-next-headed
 ```
 
 - У каждого фронта свой набор тестов (`e2e/web-vite`, `e2e/web-next`).
